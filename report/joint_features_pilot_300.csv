@@ -1,0 +1,4 @@
+variant,accuracy,balanced_accuracy,planet_binary_swaps,planet_like_binary_recall,one_quarter_accuracy,one_quarter_balanced,n_test,n_features
+baseline,0.92,0.92,5,0.8649,0.9178,0.9178,450,23
+joint,0.9267,0.9267,8,0.8919,0.9267,0.9267,450,37
+joint+detrend,0.9267,0.9267,8,0.8919,0.9244,0.9244,450,41

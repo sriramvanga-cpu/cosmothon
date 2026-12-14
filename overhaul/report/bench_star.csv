@@ -1,0 +1,6 @@
+model,accuracy,balanced_accuracy,planet_binary_swaps,planet_like_binary_recall
+hgb,0.9588,0.9456,8,0.9653
+hgb_shallow,0.9621,0.9494,8,0.9653
+extra,0.953,0.9321,7,0.9653
+extra_leaf2,0.9541,0.9403,7,0.9614
+rf,0.9515,0.9293,10,0.9614

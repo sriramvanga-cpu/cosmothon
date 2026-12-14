@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading starlight</title>
+<meta name="claude:search" content="A results write-up for a machine-learning model that classifies Kepler space-telescope light curves as planet transits, eclipsing binaries, pulsating stars, spotted rotating stars or quiet stars. It shows the data (every Kepler quarter of 10,881 stars), the cleaning steps, the gradient-boosted model, accuracy on held-out stars and example stars, laid out like an astronomical atlas with figure plates on a deep blue night-sky page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&amp;display=swap" rel="stylesheet">
+<style>
+/* VOICE: an observatory's report; calm, exact, findings stated as headings.
+   IDEA: an astronomical atlas; figures mounted as numbered white plates on the night sky.
+   PICTURE: six real Kepler light curves, one per class, drawn large across the header.
+   COLOUR and TYPE: deep sea #0a2540 ground in both themes, sky #8fd3ff, white, signal pink; Hanken Grotesk 300 + 400.
+   LAYOUT: title, light-curve strips, four key figures; then data, cleaning, model, results, stars, limits, code. */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2e4f;--ink:#f3f7fb;--ink2:#a9bdd1;--sky:#8fd3ff;--pink:#ff5c8a;--line:#22486f;
+  --planet:#338ced;--eb:#e76624;--dsct:#00a888;--gdor:#d28e05;--rot:#e24d8b;--quiet:#0aac23}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.05;text-wrap:balance;margin:0 0 16px;max-width:22ch}
+h2{font-weight:300;font-size:clamp(26px,3vw,36px);line-height:1.1;text-wrap:balance;margin:0 0 18px;max-width:30ch}
+h3{font-weight:600;font-size:17px;margin:32px 0 8px;color:var(--sky)}
+p,li{max-width:70ch}
+a{color:var(--sky)}
+.dek{color:var(--ink2);font-size:19px;margin:0 0 28px;max-width:62ch}
+.note{color:var(--ink2);font-size:14px;margin:10px 0 0}
+.strips{display:grid;gap:6px}
+.strip{display:grid;grid-template-columns:11em minmax(0,1fr) 7.5em;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:6px}
+.strip b{display:block;font-weight:600;font-size:15px}
+.strip .lab span,.strip .amp{color:var(--ink2);font-size:13px}
+.strip .amp{text-align:right;white-space:nowrap}
+.strip svg{width:100%;height:58px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:32px}
+.stat b{display:block;font-weight:300;font-size:clamp(34px,4vw,48px);line-height:1;color:var(--sky);white-space:nowrap}
+.stat span{display:block;color:var(--ink2);font-size:15px;margin-top:8px}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--bg2);border-block:1px solid var(--line);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:6px;min-height:44px;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--line);outline:2px solid var(--sky);outline-offset:-2px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+section{border-top:1px solid var(--line)}
+.plate{margin:28px 0 0;background:#fff;border-radius:4px;padding:clamp(10px,2vw,22px);color:#191919}
+.plate img{width:100%;height:auto;display:block}
+.plate figcaption{font-size:15px;color:#444;margin-top:12px;max-width:none}
+.plate figcaption b{color:#191919}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:20px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:400;font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:baseline}
+ol.steps{padding-left:1.2em}ol.steps li{margin-bottom:14px}
+.trap{color:var(--pink)}
+.finding{border-left:3px solid var(--sky);padding:4px 0 4px 18px;margin:28px 0}
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.5}
+.codehead{display:flex;justify-content:flex-end;margin-top:16px}
+button{font:inherit;font-size:15px;color:var(--bg);background:var(--sky);border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+footer{color:var(--ink2);font-size:14px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.strip{grid-template-columns:7.5em minmax(0,1fr)}.strip .amp{display:none}.strip b{font-size:14px}
+  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}
+  .stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Six kinds of starlight, told apart on <span data-metric="acc_round">96</span>% of stars the model had never seen</h1>
+  <p class="dek">Gradient-boosted trees read every 90-day quarter of a star's brightness from NASA's Kepler telescope, up to four years of it, and say whether a planet is crossing it, a companion star is eclipsing it, it pulsates, it is spotted and spinning, or it is quiet.</p>
+  <div class="strips" id="strips" aria-live="polite"><p class="note">Loading Kepler light curves…</p></div>
+  <p class="note">Real Kepler light curves, one star per class, each scaled to its own range.</p>
+  <div class="stats">
+    <!-- stats:start -->
+    <div class="stat"><b>95.6%</b><span>of 2,721 held-out stars classified correctly (2,602)</span></div>
+    <div class="stat"><b>94.1%</b><span>balanced accuracy, every class counted equally; 94.3% in five-fold cross-validation</span></div>
+    <div class="stat"><b>95.5%</b><span>of held-out planets caught; 92.7% of “planet” calls were right</span></div>
+    <div class="stat"><b>19 of 40</b><span>unconfirmed candidates called planets, 17 at their catalog period</span></div>
+    <!-- stats:end -->
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections"><a href="#data">Data</a><a href="#cleaning">Cleaning</a><a href="#model">Model</a><a href="#results">Results</a><a href="#stars">Stars it classified</a><a href="#limits">Limits</a><a href="#code">Reproduce</a></nav>
+
+<section id="data" class="band"><div class="wrap">
+  <h2>The data: <span data-metric="n_known">10,881</span> Kepler stars in every quarter, labeled by five published catalogs</h2>
+  <p>Every star comes from NASA's Kepler mission, so all six classes share one telescope and one noise floor: the model cannot score points by recognising which survey a star came from. For each star we take every long-cadence quarter of the pipeline-corrected (PDCSAP) brightness, Quarters 1 to 17: each about 90 days at 29.4-minute cadence, roughly 4,400 measurements. That is <span data-metric="n_quarter_files">168,620</span> files, <span data-metric="quarters_per_star">15.4</span> quarters per star on average, downloaded in parallel from two copies of the Kepler archive (STScI's on Amazon and the NASA Exoplanet Archive's). The pipeline reads a compact copy (time, brightness and quality flags: 3.7 GB); Kepler's original files are kept too, losslessly compressed (27 GB).</p>
+  <table class="stack">
+    <thead><tr><th>Class</th><th>What it looks like</th><th>Label source and cut</th><th class="n">Stars</th></tr></thead>
+    <tbody>
+      <tr><td><span class="dot" style="background:var(--planet)"></span>Planet transit</td><td>A shallow, flat-bottomed dip that repeats exactly</td><td><a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a> confirmed planets, period 0.5–20 d, S/N over 40</td><td class="n" data-count="planet">531</td></tr>
+      <tr><td><span class="dot" style="background:var(--eb)"></span>Eclipsing binary</td><td>Two stars taking turns to block each other: deep, often unequal dips</td><td>Kirk et al. 2016, Kepler Eclipsing Binary Catalog, period 0.3–20 d; plus planet candidates the Kepler Robovetter showed to be eclipses of the star itself</td><td class="n" data-count="eclipsing_binary">2,177</td></tr>
+      <tr><td><span class="dot" style="background:var(--dsct)"></span>δ Scuti</td><td>A star ringing like a bell, periods of hours</td><td>Murphy et al. 2019</td><td class="n" data-count="delta_scuti">1,734</td></tr>
+      <tr><td><span class="dot" style="background:var(--gdor)"></span>γ Doradus</td><td>Slower pulsations near a day, beating against each other</td><td>Li et al. 2020</td><td class="n" data-count="gamma_dor">439</td></tr>
+      <tr><td><span class="dot" style="background:var(--rot)"></span>Spotted, rotating</td><td>Starspots carried round as the star spins, days to weeks</td><td>McQuillan et al. 2014, amplitude over 0.2%, period under 30 d</td><td class="n" data-count="rotation">3,000</td></tr>
+      <tr><td><span class="dot" style="background:var(--quiet)"></span>Quiet</td><td>No significant repeating signal</td><td>McQuillan et al. 2014 non-detections</td><td class="n" data-count="quiet">3,000</td></tr>
+      <tr><td>Held back</td><td>Unconfirmed planet candidates, never trained on</td><td>NASA Exoplanet Archive candidates, same cuts as planets</td><td class="n" data-count="candidate">40</td></tr>
+    </tbody>
+  </table>
+  <p>Rules that keep the labels honest: a star listed in two catalogs is dropped (a planet host that is also a binary has no single answer); any star with a Kepler planet candidate is kept out of the variable and quiet classes, since it may hide a transit; the period cuts guarantee at least four transits or eclipses in every 90-day quarter. The four smaller classes use every catalog star; spotted and quiet stars are sampled to 3,000 each, from about 25,000 and 99,000.</p>
+</div></section>
+
+<section id="cleaning" class="band"><div class="wrap">
+  <h2>Cleaning: four traps, each of which quietly corrupted the data until it was caught</h2>
+  <ol class="steps">
+    <li><b>Drop bad measurements.</b> Remove cadences flagged for serious problems: safe mode, Earth pointing, thruster firings. <span class="trap">Trap:</span> keeping only flawless cadences (<code>quality == 0</code>) threw away half of some stars' data, because a harmless “rolling band” warning fires across whole detector modules. The model would then have learned where a star sits on the camera.</li>
+    <li><b>Normalize.</b> Divide by the median so faint and bright stars compare, in parts per thousand.</li>
+    <li><b>Remove cosmic rays, upward only.</b> A point goes if it sits more than 5σ above both of its neighbours. <span class="trap">Trap:</span> ordinary outlier clipping deletes transits, which are downward outliers. Clipping against a running median shaved the real peaks off pulsating and spotted stars, up to 13% of a γ Doradus star's points. The neighbour rule removes under 0.08% in every class, about the cosmic-ray rate.</li>
+    <li><b>Flatten, for the transit search only.</b> Subtract a one-day running median smoothed by a Savitzky–Golay filter. The variable-star features use the unflattened curve, because flattening erases the very variability they measure. <span class="trap">Trap:</span> a bare running median copies smooth data point for point, leaving bright spotted stars with exactly zero scatter; the transit search then divided by zero and two stars silently vanished.</li>
+  </ol>
+  <p>The fourth trap was in the search itself: without per-point noise estimates, the box-least-squares transit search reported a signal-to-noise of 0.1 for an obvious 1% transit. It now uses each star's measured noise, and a self-test with fake planets, binaries and spotted stars guards all four fixes. Every quarter is cleaned on its own, because Kepler rolled a quarter turn between quarters and each star landed on a different part of the camera.</p>
+  <figure class="plate"><!-- cleaning-img:start --><img src="cleaning.png" alt="Four stacked panels for KIC 10788461 in Quarter 10. Raw flux swings by about 1.9 percent from starspots; the normalized curve keeps that swing with a smooth trend line through it; the flattened curve is flat noise with small dips; folded at 9.2055 days it shows a transit dip about 0.09 percent deep." loading="lazy"><!-- cleaning-img:end -->
+    <!-- cleaning-caption:start --><figcaption><b>Plate 1. One spotted star through each step.</b> Starspots move KIC 10788461's brightness by about 1.9%. The transit of its planet Kepler-1530 d, about 0.0872% deep every 9.21 days, appears only once the spots are flattened out and the curve is folded at the period the search found.</figcaption><!-- cleaning-caption:end --></figure>
+</div></section>
+
+<section id="model" class="band"><div class="wrap">
+  <h2>The model: each quarter becomes <span data-metric="n_features">23</span> numbers, gradient-boosted trees weigh them, and the quarters vote</h2>
+  <p>One sample is one star in one quarter: <span data-metric="n_labeled_quarters">168,022</span> labeled samples. Each becomes <span data-metric="n_features">23</span> numbers that an astronomer would also check, and gradient-boosted trees learn which combinations mark each class. A star's call is the average of its quarters' class probabilities; a geometric mean, confidence-weighted means and a majority vote all scored within 0.2 points of it. Every feature can be read and argued with, and the classifier itself fits in about a minute.</p>
+  <div class="two">
+    <div>
+      <h3>How the star varies (unflattened curve)</h3>
+      <p>Scatter, 5–95% brightness range, skewness, kurtosis, the strongest periodogram period and its power, and <i>smoothness</i>: point-to-point jitter divided by total scatter, near 1 for pure noise and far below it for slow starspots. Two pulsation bands: the strongest periodogram peak faster than 5 cycles a day, where δ Scuti stars ring, and between 0.3 and 3, where γ Doradus stars beat.</p>
+      <h3>What dips (flattened curve)</h3>
+      <p>A box-least-squares transit search gives period, depth, signal-to-noise and duty cycle (duration ÷ period), plus whether a sine wave fits better than a box. It also measures the share of points beyond ±3σ and two classic binary tests: do alternate dips differ in depth, and is there a second dip half an orbit later? Both tests are in σ, with a 5%-of-depth floor so tiny error bars on bright stars can't turn a grid mismatch into a “detection”. Last, a trapezoid fit measures how much of the dip is ingress: a planet's transit has a flat bottom, a grazing eclipse is all V.</p>
+      <h3>Does it come back? (across the star's quarters)</h3>
+      <p>For each quarter: the share of the star's other quarters whose periodogram period comes back within 20%, or whose dip period comes back within 0.2% (halves and doubles count). Starspots and eclipses repeat; a noise peak lands somewhere new. The tolerances follow the physics: eclipses keep time, spots drift.</p>
+      <h3>Classifier</h3>
+      <p>scikit-learn histogram gradient boosting at learning rate 0.05, classes weighted equally, stopping once a held-back tenth of the training <i>stars</i> stops improving (about <span data-metric="n_iter">279</span> rounds). On the same stars it beat a 500-tree random forest by 1.9 points of balanced accuracy. In training, 40% of the samples have the “does it come back” numbers blanked, as they are for a star seen in only one quarter: in the first version's test, without that, such stars fell to 81.5% balanced accuracy; with it, the current hold-out reaches <span data-metric="one_bal">93.0%</span>.</p>
+    </div>
+    <figure class="plate" style="margin-top:0"><!-- importance-img:start --><img src="importance.png" alt="Horizontal bar chart of feature importance. By far the largest: δ Scuti pulsation power, then smoothness, dip depth, dip period and periodogram period. Smallest: skewness, share of points above 3σ, kurtosis." loading="lazy"><!-- importance-img:end -->
+      <!-- importance-caption:start --><figcaption><b>Plate 2.</b> Shuffling the strongest feature, δ Scuti pulsation power, alone costs 17 points of balanced accuracy; smoothness, dip depth, dip period and periodogram period follow.</figcaption><!-- importance-caption:end --></figure>
+  </div>
+</div></section>
+
+<section id="results" class="band"><div class="wrap">
+  <h2>On <span data-metric="n_test">2,721</span> stars it never saw: <span data-metric="acc_pct">95.6%</span> right, and many misses sit on the catalogs' own boundaries</h2>
+  <!-- results-lead:start --><p>A quarter of the stars (2,721) were set aside before training, in the same class proportions, with every one of their quarters: no quarter of a test star was seen during training. Weighing every class equally, balanced accuracy is 94.1%. Five-fold cross-validation over all 10,881 labeled stars gives 95.0% ± 0.6% (94.3% balanced), so the held-out score is not a lucky split. Seen in a single quarter, the same test stars are still 94.2% right. Of the 259 test stars that Kepler once flagged as planet candidates and later showed to be binaries, 96.1% are called binaries. For 87.2% of held-out planets, the transit search found the published orbital period on its own (within 1%, or at twice or half the period). At a 0.9 confidence threshold it answers 79.0% of stars at 98.7% accuracy.</p><!-- results-lead:end -->
+  <div class="two">
+    <figure class="plate" style="margin-top:0"><!-- confusion-img:start --><img src="confusion.png" alt="Confusion matrix of 2,721 held-out stars. Diagonal: planet transit 127, eclipsing binary 507, δ scuti 416, γ doradus 94, spotted, rotating 720, quiet 738. Largest off-diagonal: 18 eclipsing binary predicted quiet; 14 spotted, rotating predicted quiet; 12 quiet predicted spotted, rotating." loading="lazy"><!-- confusion-img:end -->
+      <figcaption><b>Plate 3.</b> Rows are the catalog label, columns the model's call; numbers are star counts.</figcaption></figure>
+    <div>
+      <table class="stack">
+        <thead><tr><th>Class</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th><th class="n">Stars</th></tr></thead>
+        <tbody>
+          <!-- perclass:start -->
+          <tr><td>Planet transit</td><td class="n">0.93</td><td class="n">0.95</td><td class="n">0.94</td><td class="n">133</td></tr>
+          <tr><td>Eclipsing binary</td><td class="n">0.96</td><td class="n">0.93</td><td class="n">0.94</td><td class="n">544</td></tr>
+          <tr><td>δ Scuti</td><td class="n">0.96</td><td class="n">0.96</td><td class="n">0.96</td><td class="n">434</td></tr>
+          <tr><td>γ Doradus</td><td class="n">0.87</td><td class="n">0.85</td><td class="n">0.86</td><td class="n">110</td></tr>
+          <tr><td>Spotted, rotating</td><td class="n">0.97</td><td class="n">0.96</td><td class="n">0.97</td><td class="n">750</td></tr>
+          <tr><td>Quiet</td><td class="n">0.96</td><td class="n">0.98</td><td class="n">0.97</td><td class="n">750</td></tr>
+          <!-- perclass:end -->
+        </tbody>
+      </table>
+      <h3>Where it goes wrong</h3>
+      <!-- errors:start -->
+      <ul>
+        <li><b>26 swaps between quiet and spotted.</b> Partly the catalogs' own boundary: for 473 of our quiet and spotted stars, the more sensitive Santos+ 2019/2021 catalogs disagree with the McQuillan+ label we train on. On held-out stars both catalogs agree on, quiet recall is 99.2%; on the disputed ones it is 91.5%.</li>
+        <li><b>18 binaries called quiet.</b> Their eclipses are usually very shallow in our data, likely diluted by a brighter neighbour, and the search finds them in only about one quarter in five.</li>
+        <li><b>19 swaps between δ Scuti and γ Doradus.</b> Many such stars pulsate both ways at once, so the catalog label is partly a choice.</li>
+        <li><b>14 planet–binary mix-ups</b> among 677 planets and binaries: 10 binaries called planets, 4 planets called binaries.</li>
+      </ul><!-- errors:end -->
+    </div>
+  </div>
+  <div class="finding"><!-- finding:start --><p><b>What every quarter bought.</b> Training on all of each star's quarters instead of one raises held-out balanced accuracy from 92.3% to 93.6% (Plate 4), and the “does it come back” features, which need several quarters, are worth 0.4 points on their own. They also taught us a trap: a model given those features first fell to 81.5% on stars seen only once, because it had almost never trained on a star without them. Blanking them on part of the training samples fixed it.</p><!-- finding:end --></div>
+  <figure class="plate"><!-- learning-img:start --><img src="learning.png" alt="Two line charts against training stars per class. Left, held-out balanced accuracy: training on every quarter ends at 93.6%, training on one quarter per star at 92.3%. Right, held-out planet–binary mix-ups end at 15 and 13." loading="lazy"><!-- learning-img:end -->
+    <!-- learning-caption:start --><figcaption><b>Plate 4. More stars, and more quarters per star.</b> The same 2,721 held-out stars, every quarter voting; the lines differ only in how many quarters of each training star the model saw. More stars cut planet–binary mix-ups most; more quarters lift accuracy most.</figcaption><!-- learning-caption:end --></figure>
+</div></section>
+
+<section id="stars" class="band"><div class="wrap">
+  <h2>Stars it classified</h2>
+  <h3>One held-out star per class</h3>
+  <figure class="plate"><!-- classes-img:start --><img src="classes.png" alt="Six rows, one per class (planet transit, eclipsing binary, δ scuti, γ doradus, spotted, rotating, quiet), each with 20 days of brightness and the curve folded at its period: a small planet dip, a deep binary eclipse, fast delta Scuti pulsation, beating gamma Doradus pulsation, a slow starspot wave and flat noise." loading="lazy"><!-- classes-img:end -->
+    <!-- classes-caption:start --><figcaption><b>Plate 5.</b> Left, 20 days of brightness from one quarter; right, that quarter folded at its period (the transit search's for dips, the periodogram's for variables), with the median in black. Each is among the model's most confident correct calls in its class.</figcaption><!-- classes-caption:end --></figure>
+
+  <h3>Its four most confident mistakes</h3>
+  <figure class="plate"><!-- mistakes-img:start --><img src="mistakes.png" alt="Four misclassified stars: γ doradus called δ scuti, δ scuti called eclipsing binary, γ doradus called δ scuti, γ doradus called δ scuti." loading="lazy"><!-- mistakes-img:end -->
+    <figcaption><b>Plate 6.</b> Catalog label versus the model's call, with its confidence.</figcaption></figure>
+  <ul>
+  <!-- mistakes-list:start -->
+  <li><b>KIC 2450944, KIC 8265068, KIC 7902286: γ Doradus called δ Scuti.</b> Slow pulsation with fast jitter on top; stars that pulsate both ways at once are the hardest pairs to label.</li>
+  <li><b>KIC 6955650: δ Scuti called Eclipsing binary.</b> Folded at the transit-search period it can look like a close binary; this may be a binary with a pulsating member, or a label error.</li>
+  <!-- mistakes-list:end -->
+  </ul>
+
+  <h3>Unconfirmed planet candidates it never trained on</h3>
+  <!-- cand-lead:start --><p>40 Kepler Objects of Interest still listed as candidates. The model calls 19 of them planets, and for 17 of those the transit search landed on the catalog period by itself. It calls 16 eclipsing binaries. The most planet-like is K03770.01 (P(planet)=1.00, 2.607 d); the least is K00871.01 (P(planet)=0.00, 12.941 d). 6 of the 40 calls are flagged uncertain (confidence &lt; 0.6 or top-two margin &lt; 0.2). These are rankings for follow-up, not confirmations.</p><!-- cand-lead:end -->
+  <figure class="plate"><!-- candidates-img:start --><img src="candidates.png" alt="Five candidate stars: K03770.01 predicted planet transit at P(planet)=1.00, K00522.01 predicted planet transit at P(planet)=1.00, K00525.01 predicted planet transit at P(planet)=0.99, K00871.01 predicted eclipsing binary at P(planet)=0.00, K01546.01 predicted eclipsing binary at P(planet)=0.00." loading="lazy"><!-- candidates-img:end -->
+    <figcaption><b>Plate 7.</b> The three candidates the model finds most planet-like, and the two it finds least.</figcaption></figure>
+  <div class="scroll"><table id="cand">
+    <thead><tr><th>KOI</th><th class="n">KIC</th><th>Model's call</th><th class="n">P(planet)</th><th class="n">Catalog period (d)</th><th class="n">Found period (d)</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="note">Top eight and bottom four of 40; all rows in <code>report/candidates.csv</code>.</p>
+
+  <h3>Two famous stars it never saw</h3>
+  <ul>
+    <!-- famous:start -->
+    <li><b>Kepler-10 (KIC 11904151)</b>, host of Kepler's first rocky planet. Over 14 quarters the search finds 0.8377 days (published: 0.8375) and the model says planet with p=0.99. Seen in one quarter, the first version only leaned planet, 41% against 35% binary.</li>
+    <li><b>Boyajian's star (KIC 8462852).</b> With all 17 quarters the model sees its famous deep, irregular dips, and having no class for them it picks the nearest, eclipsing binary, at only 38%. Wrong, but the low confidence says so.</li>
+    <!-- famous:end -->
+  </ul>
+</div></section>
+
+<section id="limits" class="band"><div class="wrap">
+  <h2>Limits, and what we would do next</h2>
+  <ul>
+    <li><b>Quarters are searched one at a time.</b> Their votes are combined, but a dip too small to show in 90 days is never found, so the training planets are strong signals. Searching the stitched four-year light curve would reach Earth-sized planets and the faint, diluted binaries the model now calls quiet.</li>
+    <li><b>Six classes.</b> RR Lyrae, Cepheids, red giants, flare stars, heartbeat binaries and dimming like Boyajian's star have no class, so they are forced into the nearest one.</li>
+    <li><b>Catalog labels have their own errors and boundaries,</b> between quiet and spotted stars and between δ Scuti and γ Doradus. A second rotation catalog disagrees with the first on 473 of our 6,000 quiet/rotation stars (345 quiet → rotation, 128 rotation → quiet).</li>
+    <li><b>Tuned on the stars it is scored on.</b> The tolerances of the “does it come back” features were chosen with the same cross-validation, a mild optimism; a sensitivity check moves held-out accuracy by less than 0.3 points.</li>
+    <li><b>Kepler only.</b> The real out-of-sample test is TESS, with 27-day sectors and more noise.</li>
+  </ul>
+</div></section>
+
+<section id="code" class="band"><div class="wrap">
+  <h2>Reproduce it</h2>
+  <p>Python 3.12 on any laptop with 35 GB free. The 168,620 light-curve files download in a few hours (resumable); featurizing takes about 9 hours on 8 cores and is cached; training, testing and these figures take about 40 minutes after that.</p>
+  <div class="codehead"><button id="copy" type="button">Copy commands</button></div>
+<pre id="cmds"><code>uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python numpy scipy pandas scikit-learn matplotlib astropy joblib
+.venv/bin/python fetch_data.py         # labels + every quarter of every star, resumable
+.venv/bin/python features.py           # self-test of cleaning and features
+.venv/bin/python train.py              # features, model, held-out test, these figures
+.venv/bin/python predict.py 11904151   # classify any Kepler star from all its quarters</code></pre>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Data: <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a> (Kepler KOI table), the <a href="https://archive.stsci.edu/missions-and-data/kepler">MAST Kepler archive</a>, and <a href="https://vizier.cds.unistra.fr/">VizieR</a> catalogs of Kirk et al. 2016, Murphy et al. 2019, Li et al. 2020 and McQuillan et al. 2014 for labels, and Santos et al. 2019 and 2021 for the quiet/spotted check. Numbers from <code>report/metrics.json</code>, run of <span data-metric="run_date">12 December 2026</span>.</p>
+</div></footer>
+
+<script>
+{
+  const COL = {planet:'#338ced', eclipsing_binary:'#e76624', delta_scuti:'#00a888', gamma_dor:'#d28e05', rotation:'#e24d8b', quiet:'#0aac23'};
+  const NAME = {planet:'Planet transit', eclipsing_binary:'Eclipsing binary', delta_scuti:'δ Scuti', gamma_dor:'γ Doradus', rotation:'Spotted, rotating', quiet:'Quiet'};
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pct = ppt => (ppt / 10 >= 1 ? (ppt / 10).toFixed(1) : (ppt / 10).toFixed(2)) + '%';
+
+  // cand-js:start
+  const CAND = [['K03770.01',5008245,'planet',1.00,2.607,2.607],['K00522.01',8265218,'planet',1.00,12.830,12.830],['K00525.01',9119458,'planet',0.99,11.530,11.532],['K00227.01',6185476,'planet',0.99,17.657,17.692],['K01357.01',6719086,'planet',0.98,3.014,3.014],['K00212.01',6300348,'planet',0.98,5.696,5.696],['K01420.01',11026304,'planet',0.97,13.352,13.350],['K00141.01',12105051,'planet',0.97,2.624,2.624],['K00871.01',7031517,'eclipsing_binary',0.00,12.941,12.941],['K01546.01',5475431,'eclipsing_binary',0.00,0.918,0.918],['K07865.01',8110757,'eclipsing_binary',0.00,0.518,0.518],['K05156.01',5390913,'eclipsing_binary',0.00,1.680,0.840]];
+  // cand-js:end
+  document.querySelector('#cand tbody').innerHTML = CAND.map(([koi, kic, pred, p, pc, pf]) =>
+    `<tr><td>${koi}</td><td class="n">${kic}</td><td><span class="dot" style="background:${COL[pred]}"></span>${NAME[pred]}</td><td class="n">${p.toFixed(2)}</td><td class="n">${pc.toFixed(3)}</td><td class="n">${pf.toFixed(3)}</td></tr>`).join('');
+
+  const box = document.getElementById('strips');
+  fetch('hero.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(rows => {
+    box.innerHTML = rows.map((r, i) => `<div class="strip"><div class="lab"><b>${esc(NAME[r.label] || r.label)}</b><span>KIC ${esc(Number(r.kic))}</span></div><svg id="s${i}" role="img" aria-label="${esc(NAME[r.label] || r.label)}: ${esc(Number(r.days))} days of brightness"></svg><div class="amp">${esc(Number(r.days))} day${Number(r.days) === 1 ? '' : 's'}<br>up to ${esc(pct(Number(r.amp_ppt)))}</div></div>`).join('');
+    rows.forEach((r, i) => {
+      const s = document.getElementById('s' + i);
+      const lo = Math.min(...r.y), hi = Math.max(...r.y);
+      const draw = () => {
+        const W = s.clientWidth, H = s.clientHeight;
+        if (!W) return;
+        let d = '';
+        r.t.forEach((t, j) => {
+          const x = (t / r.days * W).toFixed(1), y = (H - 3 - (r.y[j] - lo) / (hi - lo) * (H - 6)).toFixed(1);
+          d += (j === 0 || t - r.t[j - 1] > 0.1 ? 'M' : 'L') + x + ' ' + y;  // break the line across data gaps
+        });
+        s.innerHTML = `<path d="${d}" fill="none" stroke="${COL[r.label] || '#8fd3ff'}" stroke-width="1.4" stroke-linejoin="round"/>`;
+      };
+      const ro = new ResizeObserver(draw);
+      ro.observe(s);
+    });
+  }).catch(() => { box.innerHTML = '<p class="note">The light-curve preview could not load; the plates below show the same stars.</p>'; });
+
+  const btn = document.getElementById('copy');
+  btn.addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('cmds').textContent)
+      .then(() => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy commands', 1600); })
+      .catch(() => { btn.textContent = 'Select and copy the text below'; });
+  });
+}
+</script>
+</body>
+</html>

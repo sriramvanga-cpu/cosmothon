@@ -1,0 +1,10 @@
+pair,rule,accuracy,balanced_accuracy,planet_binary_swaps,planet_like_binary_recall
+pe,top1,0.9655,0.9517,10,0.9653
+pe,top1_margin,0.9662,0.9543,8,0.9653
+pe,top1_margin03,0.9658,0.9539,9,0.9653
+d,top1,0.964,0.9498,9,0.9653
+d,top1_margin,0.9647,0.9517,9,0.9653
+d,top1_margin03,0.9647,0.9517,9,0.9653
+qr,top1,0.964,0.9528,9,0.9653
+qr,top1_margin,0.9651,0.9535,9,0.9653
+qr,top1_margin03,0.9658,0.9539,9,0.9653

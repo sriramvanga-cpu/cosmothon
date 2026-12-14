@@ -1,0 +1,440 @@
+{
+  "n_stars": {
+    "quiet": 3000,
+    "rotation": 3000,
+    "eclipsing_binary": 2177,
+    "delta_scuti": 1734,
+    "planet": 531,
+    "gamma_dor": 439,
+    "candidate": 40
+  },
+  "n_quarters": {
+    "quiet": 47791,
+    "rotation": 47735,
+    "eclipsing_binary": 31106,
+    "delta_scuti": 25742,
+    "planet": 8552,
+    "gamma_dor": 7096,
+    "candidate": 598
+  },
+  "n_train": 8160,
+  "n_test": 2721,
+  "n_train_quarters": 126156,
+  "n_test_quarters": 41866,
+  "test_accuracy": 0.9563,
+  "test_scores": {
+    "accuracy": 0.9563,
+    "balanced_accuracy": 0.9407,
+    "planet_binary_swaps": 14,
+    "planet_like_binary_recall": 0.9614
+  },
+  "test_scores_one_quarter": {
+    "accuracy": 0.9423,
+    "balanced_accuracy": 0.9295,
+    "planet_binary_swaps": 13,
+    "planet_like_binary_recall": 0.9537
+  },
+  "test_quarter_accuracy": 0.9337,
+  "test_planet_like_binaries": 259,
+  "test_ci95": {
+    "accuracy_ci95": [
+      0.9485,
+      0.9636
+    ],
+    "balanced_accuracy_ci95": [
+      0.9269,
+      0.9539
+    ]
+  },
+  "test_confidence": [
+    {
+      "threshold": 0.4,
+      "coverage": 0.9982,
+      "accuracy": 0.9573,
+      "balanced_accuracy": 0.9424
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.9849,
+      "accuracy": 0.9623,
+      "balanced_accuracy": 0.9467
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.9599,
+      "accuracy": 0.9709,
+      "balanced_accuracy": 0.9555
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.9298,
+      "accuracy": 0.9783,
+      "balanced_accuracy": 0.9637
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.8879,
+      "accuracy": 0.9822,
+      "balanced_accuracy": 0.9698
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.7905,
+      "accuracy": 0.9874,
+      "balanced_accuracy": 0.9757
+    }
+  ],
+  "test_ambiguity": {
+    "share_margin_below_0.2": 0.0298,
+    "pair_errors": {
+      "delta_scuti_gamma_dor": {
+        "errors": 19,
+        "share_of_close_calls": 0.211
+      },
+      "rotation_quiet": {
+        "errors": 26,
+        "share_of_close_calls": 0.538
+      }
+    }
+  },
+  "test_calibration": {
+    "ece_10bin": 0.0305,
+    "brier": 0.0767,
+    "reliability": [
+      {
+        "lo": 0.2,
+        "hi": 0.3,
+        "n": 1,
+        "confidence": 0.2856,
+        "accuracy": 1.0
+      },
+      {
+        "lo": 0.3,
+        "hi": 0.4,
+        "n": 4,
+        "confidence": 0.3843,
+        "accuracy": 0.25
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.5,
+        "n": 36,
+        "confidence": 0.4586,
+        "accuracy": 0.5833
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6,
+        "n": 68,
+        "confidence": 0.5493,
+        "accuracy": 0.6324
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.7,
+        "n": 82,
+        "confidence": 0.6528,
+        "accuracy": 0.7439
+      },
+      {
+        "lo": 0.7,
+        "hi": 0.8,
+        "n": 114,
+        "confidence": 0.752,
+        "accuracy": 0.8947
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.9,
+        "n": 265,
+        "confidence": 0.8557,
+        "accuracy": 0.9396
+      },
+      {
+        "lo": 0.9,
+        "hi": 1.0,
+        "n": 2151,
+        "confidence": 0.9756,
+        "accuracy": 0.9874
+      }
+    ]
+  },
+  "test_quiet_rotation": {
+    "agreed": {
+      "n": 1354,
+      "accuracy": 0.9808,
+      "recall": {
+        "quiet": 0.9923,
+        "rotation": 0.9703
+      }
+    },
+    "disputed": {
+      "n": 82,
+      "accuracy": 0.9146,
+      "recall": {
+        "quiet": 0.9146
+      }
+    },
+    "not_covered": {
+      "n": 64,
+      "accuracy": 0.8594,
+      "recall": {
+        "quiet": 1.0,
+        "rotation": 0.7955
+      }
+    }
+  },
+  "per_class": {
+    "planet": {
+      "precision": 0.927,
+      "recall": 0.955,
+      "f1-score": 0.941
+    },
+    "eclipsing_binary": {
+      "precision": 0.958,
+      "recall": 0.932,
+      "f1-score": 0.945
+    },
+    "delta_scuti": {
+      "precision": 0.959,
+      "recall": 0.959,
+      "f1-score": 0.959
+    },
+    "gamma_dor": {
+      "precision": 0.87,
+      "recall": 0.855,
+      "f1-score": 0.862
+    },
+    "rotation": {
+      "precision": 0.972,
+      "recall": 0.96,
+      "f1-score": 0.966
+    },
+    "quiet": {
+      "precision": 0.956,
+      "recall": 0.984,
+      "f1-score": 0.97
+    }
+  },
+  "test_confusion": {
+    "labels": [
+      "planet",
+      "eclipsing_binary",
+      "delta_scuti",
+      "gamma_dor",
+      "rotation",
+      "quiet"
+    ],
+    "matrix": [
+      [
+        127,
+        4,
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        10,
+        507,
+        3,
+        2,
+        4,
+        18
+      ],
+      [
+        0,
+        7,
+        416,
+        8,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        11,
+        94,
+        2,
+        0
+      ],
+      [
+        0,
+        8,
+        4,
+        4,
+        720,
+        14
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        12,
+        738
+      ]
+    ]
+  },
+  "test_planets_period_recovered": 0.8722,
+  "environment": {
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "scikit_learn": "1.9.1",
+    "astropy": "8.0.3",
+    "features_cache": "features_q_863b6950.csv",
+    "generated": "2026-12-12T18:44:24"
+  },
+  "quick": 0,
+  "seed": 42,
+  "labels": "/Users/sriramvanga/Documents/cosmothon/data/labels.csv",
+  "split_labels": null,
+  "labels_sha1": "cf7185d6",
+  "split_labels_sha1": null,
+  "n_features": 23,
+  "model_file": "/Users/sriramvanga/Documents/cosmothon/data/model.joblib",
+  "cv5_accuracy": [
+    0.95,
+    0.006
+  ],
+  "ablation_cv5": {
+    "all_features": {
+      "cv_accuracy": 0.95,
+      "cv_balanced_accuracy": 0.943,
+      "planet_binary_swaps": 60,
+      "delta_scuti_gamma_dor_swaps": 55,
+      "recall_delta_scuti": 0.953,
+      "recall_eclipsing_binary": 0.921,
+      "recall_gamma_dor": 0.916,
+      "recall_planet": 0.942,
+      "recall_quiet": 0.969,
+      "recall_rotation": 0.957
+    },
+    "without_odd_even_secondary": {
+      "cv_accuracy": 0.949,
+      "cv_balanced_accuracy": 0.942,
+      "planet_binary_swaps": 67,
+      "delta_scuti_gamma_dor_swaps": 59,
+      "recall_delta_scuti": 0.953,
+      "recall_eclipsing_binary": 0.918,
+      "recall_gamma_dor": 0.913,
+      "recall_planet": 0.94,
+      "recall_quiet": 0.969,
+      "recall_rotation": 0.956
+    },
+    "without_transit_shape": {
+      "cv_accuracy": 0.948,
+      "cv_balanced_accuracy": 0.94,
+      "planet_binary_swaps": 85,
+      "delta_scuti_gamma_dor_swaps": 52,
+      "recall_delta_scuti": 0.954,
+      "recall_eclipsing_binary": 0.915,
+      "recall_gamma_dor": 0.92,
+      "recall_planet": 0.921,
+      "recall_quiet": 0.969,
+      "recall_rotation": 0.957
+    },
+    "without_pulsation_bands": {
+      "cv_accuracy": 0.943,
+      "cv_balanced_accuracy": 0.935,
+      "planet_binary_swaps": 66,
+      "delta_scuti_gamma_dor_swaps": 100,
+      "recall_delta_scuti": 0.927,
+      "recall_eclipsing_binary": 0.911,
+      "recall_gamma_dor": 0.907,
+      "recall_planet": 0.942,
+      "recall_quiet": 0.967,
+      "recall_rotation": 0.955
+    },
+    "without_period_repeats": {
+      "cv_accuracy": 0.946,
+      "cv_balanced_accuracy": 0.939,
+      "planet_binary_swaps": 61,
+      "delta_scuti_gamma_dor_swaps": 55,
+      "recall_delta_scuti": 0.954,
+      "recall_eclipsing_binary": 0.907,
+      "recall_gamma_dor": 0.923,
+      "recall_planet": 0.93,
+      "recall_quiet": 0.964,
+      "recall_rotation": 0.959
+    }
+  },
+  "learning_curve": [
+    {
+      "stars_per_class": 150,
+      "train_quarters": "one",
+      "n_train_rows": 900,
+      "accuracy": 0.925,
+      "balanced_accuracy": 0.9225,
+      "planet_binary_swaps": 30,
+      "planet_like_binary_recall": 0.9073
+    },
+    {
+      "stars_per_class": 150,
+      "train_quarters": "all",
+      "n_train_rows": 13925,
+      "accuracy": 0.9305,
+      "balanced_accuracy": 0.9275,
+      "planet_binary_swaps": 32,
+      "planet_like_binary_recall": 0.9035
+    },
+    {
+      "stars_per_class": 450,
+      "train_quarters": "one",
+      "n_train_rows": 2527,
+      "accuracy": 0.9327,
+      "balanced_accuracy": 0.927,
+      "planet_binary_swaps": 28,
+      "planet_like_binary_recall": 0.9035
+    },
+    {
+      "stars_per_class": 450,
+      "train_quarters": "all",
+      "n_train_rows": 39115,
+      "accuracy": 0.9416,
+      "balanced_accuracy": 0.9351,
+      "planet_binary_swaps": 29,
+      "planet_like_binary_recall": 0.9073
+    },
+    {
+      "stars_per_class": 1350,
+      "train_quarters": "one",
+      "n_train_rows": 6077,
+      "accuracy": 0.9412,
+      "balanced_accuracy": 0.9276,
+      "planet_binary_swaps": 16,
+      "planet_like_binary_recall": 0.9344
+    },
+    {
+      "stars_per_class": 1350,
+      "train_quarters": "all",
+      "n_train_rows": 93281,
+      "accuracy": 0.9511,
+      "balanced_accuracy": 0.937,
+      "planet_binary_swaps": 15,
+      "planet_like_binary_recall": 0.9575
+    },
+    {
+      "stars_per_class": 2250,
+      "train_quarters": "one",
+      "n_train_rows": 8160,
+      "accuracy": 0.9452,
+      "balanced_accuracy": 0.923,
+      "planet_binary_swaps": 13,
+      "planet_like_binary_recall": 0.9498
+    },
+    {
+      "stars_per_class": 2250,
+      "train_quarters": "all",
+      "n_train_rows": 126156,
+      "accuracy": 0.9548,
+      "balanced_accuracy": 0.9358,
+      "planet_binary_swaps": 15,
+      "planet_like_binary_recall": 0.9575
+    }
+  ],
+  "n_candidates": 40,
+  "n_uncertain_candidates": 6
+}

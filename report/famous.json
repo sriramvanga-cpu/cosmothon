@@ -1,0 +1,34 @@
+[
+  {
+    "kic": 11904151,
+    "n_quarters": 14,
+    "pred": "planet",
+    "p_pred": 0.9905,
+    "p_planet": 0.9905,
+    "period": 0.8377,
+    "probabilities": {
+      "planet": 0.9905,
+      "eclipsing_binary": 0.009,
+      "delta_scuti": 0.0004,
+      "quiet": 0.0001,
+      "rotation": 0.0,
+      "gamma_dor": 0.0
+    }
+  },
+  {
+    "kic": 8462852,
+    "n_quarters": 17,
+    "pred": "eclipsing_binary",
+    "p_pred": 0.3792,
+    "p_planet": 0.1821,
+    "period": 13.238,
+    "probabilities": {
+      "eclipsing_binary": 0.3792,
+      "gamma_dor": 0.2218,
+      "planet": 0.1821,
+      "rotation": 0.1333,
+      "quiet": 0.0638,
+      "delta_scuti": 0.0199
+    }
+  }
+]

@@ -1,0 +1,5 @@
+trained_on,scored_on,n_test,accuracy,balanced_accuracy,planet_binary_swaps,planet_like_binary_recall
+original,original,735,0.932,0.9321,7,0.9796
+original,consensus,735,0.9197,0.9226,7,0.9796
+consensus,original,735,0.917,0.9172,8,0.9796
+consensus,consensus,735,0.9156,0.9164,8,0.9796

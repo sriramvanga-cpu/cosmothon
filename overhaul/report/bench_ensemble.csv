@@ -1,0 +1,12 @@
+model,accuracy,balanced_accuracy,planet_binary_swaps,planet_like_binary_recall
+hgb15_stack+hgb31_stack,0.9666,0.9531,9,0.9653
+hgb31_stack,0.9658,0.9539,9,0.9653
+hgb15_stack,0.9658,0.9514,10,0.9614
+hgb15_stack+hgb31_stack+hgb63_star,0.9655,0.9536,8,0.9653
+hgb63_stack,0.9651,0.9499,9,0.9653
+hgb15_stack+hgb63_star,0.964,0.9516,8,0.9653
+hgb31_stack+hgb63_star,0.964,0.9504,7,0.9691
+hgb15_stack+hgb63_star+hgb15_star,0.9629,0.9512,9,0.9653
+hgb31_stack+hgb63_star+hgb15_star,0.9629,0.9509,8,0.9691
+hgb63_star,0.9618,0.9533,7,0.9575
+hgb15_star,0.9607,0.9483,9,0.9653
